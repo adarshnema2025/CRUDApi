@@ -1,18 +1,29 @@
-const express=require("express");
-const mongoose=require("mongoose");
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
 
-require('dotenv').config();
+require("dotenv").config();
 
-const app=express();
-//middleware
+const app = express();
+
+// middleware
 app.use(express.json());
+app.use(cors());
 
-//Routes
-const userRoutes=require('./routes/userRoutes');
-app.use('/api/users',userRoutes);
-app.listen(5000,()=>{
-    console.log("Server running on port 5000");
+// routes
+const userRoutes = require("./routes/userRoutes");
+app.use("/api/users", userRoutes);
+
+// PORT (IMPORTANT for deployment)
+const PORT = process.env.PORT || 5000;
+
+// connect DB first, then start server
+mongoose.connect(process.env.MONGO_URI)
+.then(() => {
+    console.log("MongoDB Connected");
+
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
 })
-
-// connect DB
-mongoose.connect(process.env.MONGO_URI).then(()=>console.log("MongoDB Connected")).catch(err=>console.log(err));
+.catch(err => console.log(err));
